@@ -6,10 +6,10 @@ export const runtime = "nodejs"
 const staffRoles: UserRole[] = ["Admin", "Dispatcher", "Police Officer"]
 
 export async function GET() {
-  const actor = await getCurrentUser()
-  if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
-  if (actor.role !== "Admin") return NextResponse.json({ error: "Administrator access required." }, { status: 403 })
   try {
+    const actor = await getCurrentUser()
+    if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
+    if (actor.role !== "Admin") return NextResponse.json({ error: "Administrator access required." }, { status: 403 })
     const sql = getSql()
     const users = await sql`
       SELECT id, full_name AS name, email, role, is_active, created_at
@@ -25,10 +25,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const actor = await getCurrentUser()
-  if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
-  if (actor.role !== "Admin") return NextResponse.json({ error: "Administrator access required." }, { status: 403 })
   try {
+    const actor = await getCurrentUser()
+    if (!actor) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
+    if (actor.role !== "Admin") return NextResponse.json({ error: "Administrator access required." }, { status: 403 })
     const body = await request.json()
     const name = typeof body.name === "string" ? body.name.trim() : ""
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : ""
