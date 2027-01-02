@@ -6,7 +6,7 @@ export const runtime = "nodejs"
 export default async function CitizenPortal() {
   const user = await getCurrentUser()
   if (!user) redirect("/login")
-  if (user.role !== "Citizen") redirect("/")
+  if (user.role !== "Citizen") redirect("/login")
   return (
     <main className="role-portal">
       <div className="role-portal-card">
