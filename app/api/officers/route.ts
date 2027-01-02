@@ -17,10 +17,13 @@ export async function GET() {
       WHERE is_on_duty = TRUE
       ORDER BY full_name
     `
-    const roster = officers.map((officer: { status: string }) => ({
-      ...officer,
-      color: officer.status === "Available" ? "green" : officer.status === "Responding" ? "amber" : "blue",
-    }))
+    const roster = officers.map((officer) => {
+      const status = String(officer.status)
+      return {
+        ...officer,
+        color: status === "Available" ? "green" : status === "Responding" ? "amber" : "blue",
+      }
+    })
     return NextResponse.json({ officers: roster })
   } catch (error) {
     console.error("GET /api/officers failed", error)
