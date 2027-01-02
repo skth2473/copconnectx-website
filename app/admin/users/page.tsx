@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { getCurrentUser } from "@/lib/auth"
 import AdminUserManager from "@/components/admin-user-manager"
 
@@ -6,6 +7,8 @@ export const runtime = "nodejs"
 
 export default async function AdminUsersPage() {
   const user = await getCurrentUser()
+  if (!user) redirect("/login")
+  if (user.role !== "Admin") redirect("/")
   return (
     <main className="admin-page">
       <header className="admin-page-header">
