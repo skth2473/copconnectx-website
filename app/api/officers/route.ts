@@ -13,7 +13,11 @@ export async function GET() {
       WHERE is_on_duty = TRUE
       ORDER BY full_name
     `
-    return NextResponse.json({ officers })
+    const roster = officers.map((officer: { status: string }) => ({
+      ...officer,
+      color: officer.status === "Available" ? "green" : officer.status === "Responding" ? "amber" : "blue",
+    }))
+    return NextResponse.json({ officers: roster })
   } catch (error) {
     console.error("GET /api/officers failed", error)
     return NextResponse.json({ error: "Officer roster is unavailable. Check DATABASE_URL and run database/schema.sql." }, { status: 503 })
