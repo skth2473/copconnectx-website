@@ -50,7 +50,8 @@ export async function middleware(request: NextRequest) {
   const isAuthPage = pathname === "/login" || pathname === "/register"
 
   if (isAuthPage) {
-    return claims ? NextResponse.redirect(new URL(homeForRole(claims.role), request.url)) : NextResponse.next()
+    // Keep sign-in reachable even when a signed cookie points to a revoked DB session.
+    return NextResponse.next()
   }
 
   if (!claims) {
