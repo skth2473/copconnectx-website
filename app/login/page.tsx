@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ShieldCheck } from "lucide-react"
@@ -11,6 +11,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (!data?.user) return
+        const destination = data.user.role === "Citizen" ? "/citizen" : data.user.role === "Police Officer" ? "/officer" : "/"
+        router.replace(destination)
+      })
+      .catch(() => undefined)
+  }, [router])
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
