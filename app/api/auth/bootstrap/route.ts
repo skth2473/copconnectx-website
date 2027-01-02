@@ -40,8 +40,8 @@ export async function POST(request: Request) {
     }
 
     const rows = await sql`
-      INSERT INTO app_users (full_name, email, password_hash, role)
-      VALUES (${name}, ${email}, ${hashPassword(password)}, 'Admin')
+      INSERT INTO app_users (full_name, email, password_hash, role, is_initial_admin)
+      VALUES (${name}, ${email}, ${hashPassword(password)}, 'Admin', TRUE)
       RETURNING id, full_name AS name, email, role
     `
     const row = rows[0] as Record<string, unknown>
