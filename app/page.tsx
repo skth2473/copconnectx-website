@@ -30,11 +30,14 @@ export default function DashboardPage() {
   useEffect(() => {
     fetch("/api/auth/session", { cache: "no-store" })
       .then(async response => {
-        if (!response.ok) throw new Error("Session unavailable")
+        if (!response.ok) {
+          window.location.assign("/login")
+          return
+        }
         const data = await response.json()
         setCurrentUser(data.user)
       })
-      .catch(() => setCurrentUser(null))
+      .catch(() => window.location.assign("/login"))
   }, [])
 
   const signOut = async () => {
