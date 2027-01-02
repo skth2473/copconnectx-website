@@ -18,8 +18,8 @@ jobs:
           node-version: 20
           cache: npm
       - name: Install dependencies
-        # Existing project dependencies have a date-fns/react-day-picker peer-range mismatch.
-        run: npm ci --legacy-peer-deps
+        # Reconcile the pre-existing stale package lock and date-fns peer-range mismatch.
+        run: npm install --legacy-peer-deps
       - name: Type-check
         run: npx tsc --noEmit
       - name: Build Next.js application
