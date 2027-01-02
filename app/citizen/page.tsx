@@ -1,9 +1,12 @@
 import { getCurrentUser } from "@/lib/auth"
+import { redirect } from "next/navigation"
 
 export const runtime = "nodejs"
 
 export default async function CitizenPortal() {
   const user = await getCurrentUser()
+  if (!user) redirect("/login")
+  if (user.role !== "Citizen") redirect("/")
   return (
     <main className="role-portal">
       <div className="role-portal-card">
