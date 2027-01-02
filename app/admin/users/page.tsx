@@ -8,7 +8,7 @@ export const runtime = "nodejs"
 export default async function AdminUsersPage() {
   const user = await getCurrentUser()
   if (!user) redirect("/login")
-  if (user.role !== "Admin") redirect("/")
+  if (user.role !== "Admin") redirect("/login")
   return (
     <main className="admin-page">
       <header className="admin-page-header">
