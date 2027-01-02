@@ -112,6 +112,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   `
   if (!rows.length) return null
   const row = rows[0] as Record<string, unknown>
+  if (String(row.role) !== claims.role) return null
   return {
     id: String(row.id),
     name: String(row.name),
