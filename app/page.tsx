@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Activity, AlertTriangle, Bell, Check, ChevronDown, Clock3, Command, MapPin, MessageSquare, Moon, Plus, Search, Send, Shield, ShieldCheck, Siren, Sun, Users, Wifi, X } from "lucide-react"
+import { Activity, AlertTriangle, Bell, Check, ChevronDown, Clock3, Command, MapPin, MessageSquare, Moon, Plus, Search, Send, Shield, ShieldCheck, Siren, Sun, Users, Wifi, X, LogOut } from "lucide-react"
 
 type Incident = { id: string; title: string; location: string; priority: "Critical" | "High" | "Medium"; time: string; status: "New" | "Dispatched" | "In progress"; officer: string }
 const initialIncidents: Incident[] = [
@@ -25,6 +25,22 @@ export default function DashboardPage() {
   const [message, setMessage] = useState("")
   const [messages, setMessages] = useState([{ from: "assistant", text: "Good evening, Control Room. I'm your CopConnectX assistant. How can I help you coordinate today's operations?" }])
   const [search, setSearch] = useState("")
+  const [currentUser, setCurrentUser] = useState<{ name: string; email: string; role: string } | null>(null)
+
+  useEffect(() => {
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Session unavailable")
+        const data = await response.json()
+        setCurrentUser(data.user)
+      })
+      .catch(() => setCurrentUser(null))
+  }, [])
+
+  const signOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST" })
+    window.location.assign("/login")
+  }
 
   useEffect(() => {
     let active = true
@@ -97,7 +113,7 @@ export default function DashboardPage() {
       <header className="topbar">
         <div className="brand"><div className="brand-mark"><ShieldCheck size={21}/></div><div><strong>CopConnectX</strong><span>COMMAND & RESPONSE</span></div></div>
         <div className="topbar-center"><span className="live-dot"/><span>CONTROL ROOM</span><span className="topbar-divider"/> <span className="muted">District Operations</span></div>
-        <div className="top-actions"><span className="system-status"><Wifi size={14}/> {databaseStatus === "connected" ? "Database connected" : databaseStatus === "connecting" ? "Connecting database" : "Demo data · DB not configured"}</span><button className="icon-button" aria-label="Toggle theme" onClick={() => setDark(v => !v)}>{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><button className="icon-button notification" aria-label="Notifications"><Bell size={18}/><i/></button><div className="profile"><div className="avatar">AD</div><div><b>Admin Desk</b><small>Administrator</small></div><ChevronDown size={14}/></div></div>
+        <div className="top-actions"><span className="system-status"><Wifi size={14}/> {databaseStatus === "connected" ? "Database connected" : databaseStatus === "connecting" ? "Connecting database" : "Demo data · DB not configured"}</span><button className="icon-button" aria-label="Toggle theme" onClick={() => setDark(v => !v)}>{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><button className="icon-button notification" aria-label="Notifications"><Bell size={18}/><i/></button><div className="profile"><div className="avatar">{currentUser?.name?.split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase() || "CC"}</div><div><b>{currentUser?.name || "Control Room"}</b><small>{currentUser?.role || "Authorised user"}</small></div>{currentUser?.role === "Admin" && <a href="/admin/users" className="profile-link">Users</a>}<button className="profile-signout" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={15}/></button></div></div>
       </header>
       <main className="workspace">
         <section className="welcome-row"><div><div className="eyebrow">FRIDAY, JANUARY 01, 2027 <span>•</span> SHIFT A</div><h1>Good evening, Control Room</h1><p>Here's what's happening across your district right now.</p></div><button className="primary-button" onClick={addIncident}><Plus size={17}/> Log incident</button></section>
