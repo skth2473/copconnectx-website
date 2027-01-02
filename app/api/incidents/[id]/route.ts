@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getSql } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
 
 export const runtime = "nodejs"
 
@@ -10,6 +11,9 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const user = await getCurrentUser()
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
+    if (user.role !== "Admin" && user.role !== "Dispatcher") return NextResponse.json({ error: "Dispatch access required." }, { status: 403 })
     const { id } = await context.params
     const body = await request.json()
     if (!allowedStatuses.includes(body.status)) {

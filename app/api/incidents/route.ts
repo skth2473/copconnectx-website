@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server"
 import { getSql } from "@/lib/db"
+import { getCurrentUser } from "@/lib/auth"
 
 export const runtime = "nodejs"
 
 export async function GET() {
   try {
+    const user = await getCurrentUser()
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
+    if (user.role !== "Admin" && user.role !== "Dispatcher") return NextResponse.json({ error: "Dispatch access required." }, { status: 403 })
     const sql = getSql()
     const rows = await sql`
       SELECT incident_code AS id, title, location, priority, status,
@@ -26,6 +30,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const user = await getCurrentUser()
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 })
+    if (user.role !== "Admin" && user.role !== "Dispatcher") return NextResponse.json({ error: "Dispatch access required." }, { status: 403 })
     const body = await request.json()
     const title = typeof body.title === "string" ? body.title.trim() : ""
     const location = typeof body.location === "string" ? body.location.trim() : ""
