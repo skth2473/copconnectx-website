@@ -40,14 +40,20 @@ CREATE TABLE IF NOT EXISTS app_users (
   email TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('Admin', 'Dispatcher', 'Police Officer', 'Citizen')),
+  is_initial_admin BOOLEAN NOT NULL DEFAULT FALSE,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   last_login_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE app_users ADD COLUMN IF NOT EXISTS is_initial_admin BOOLEAN NOT NULL DEFAULT FALSE;
+
 CREATE UNIQUE INDEX IF NOT EXISTS app_users_email_lower_unique_idx
   ON app_users (lower(email));
+
+CREATE UNIQUE INDEX IF NOT EXISTS app_users_single_initial_admin_idx
+  ON app_users (is_initial_admin) WHERE is_initial_admin = TRUE;
 
 CREATE TABLE IF NOT EXISTS auth_sessions (
   session_hash CHAR(64) PRIMARY KEY,
